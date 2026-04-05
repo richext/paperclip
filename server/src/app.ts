@@ -1,3 +1,4 @@
+// Changes: PAPERCLIP_UI_BASE_PATH mounts built UI + static assets under a subpath (Lode /admin/paperclip).
 import express, { Router, type Request as ExpressRequest } from "express";
 import path from "node:path";
 import fs from "node:fs";
@@ -49,6 +50,10 @@ import { createHostClientHandlers } from "@paperclipai/plugin-sdk";
 import type { BetterAuthSessionResult } from "./auth/better-auth.js";
 
 type UiMode = "none" | "static" | "vite-dev";
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 export function resolveViteHmrPort(serverPort: number): number {
   if (serverPort <= 55_535) {
@@ -244,10 +249,20 @@ export async function createApp(
     const uiDist = candidates.find((p) => fs.existsSync(path.join(p, "index.html")));
     if (uiDist) {
       const indexHtml = applyUiBranding(fs.readFileSync(path.join(uiDist, "index.html"), "utf-8"));
-      app.use(express.static(uiDist));
-      app.get(/.*/, (_req, res) => {
-        res.status(200).set("Content-Type", "text/html").end(indexHtml);
-      });
+      const uiMountRaw = (process.env.PAPERCLIP_UI_BASE_PATH || "").trim();
+      const uiMount = uiMountRaw.replace(/\/$/, "");
+
+      if (uiMount && uiMount !== "/") {
+        app.use(uiMount, express.static(uiDist));
+        app.get(new RegExp(`^${escapeRegExp(uiMount)}(?:\\/.*)?$`), (_req, res) => {
+          res.status(200).set("Content-Type", "text/html").end(indexHtml);
+        });
+      } else {
+        app.use(express.static(uiDist));
+        app.get(/.*/, (_req, res) => {
+          res.status(200).set("Content-Type", "text/html").end(indexHtml);
+        });
+      }
     } else {
       console.warn("[paperclip] UI dist not found; running in API-only mode");
     }

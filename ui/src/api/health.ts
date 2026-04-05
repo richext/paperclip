@@ -1,3 +1,6 @@
+// Changes: Health fetch uses API_PREFIX so /api/health resolves under /admin/paperclip when mounted.
+import { API_PREFIX } from "./client";
+
 export type DevServerHealthStatus = {
   enabled: true;
   restartRequired: boolean;
@@ -28,7 +31,7 @@ export type HealthStatus = {
 
 export const healthApi = {
   get: async (): Promise<HealthStatus> => {
-    const res = await fetch("/api/health", {
+    const res = await fetch(`${API_PREFIX}/health`, {
       credentials: "include",
       headers: { Accept: "application/json" },
     });

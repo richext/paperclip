@@ -1,4 +1,8 @@
-const BASE = "/api";
+// Changes: Export API_PREFIX + AUTH_API_PREFIX so auth.ts and health.ts use the same /admin/paperclip mount as api.*.
+// Changes: API base follows Vite import.meta.env.BASE_URL so fetches work under /admin/paperclip mount.
+const root = import.meta.env.BASE_URL.replace(/\/+$/, "");
+export const API_PREFIX = root ? `${root}/api` : "/api";
+export const AUTH_API_PREFIX = `${API_PREFIX}/auth`;
 
 export class ApiError extends Error {
   status: number;
@@ -19,7 +23,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers.set("Content-Type", "application/json");
   }
 
-  const res = await fetch(`${BASE}${path}`, {
+  const res = await fetch(`${API_PREFIX}${path}`, {
     headers,
     credentials: "include",
     ...init,

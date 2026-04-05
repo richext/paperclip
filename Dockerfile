@@ -1,3 +1,4 @@
+# Changes: Build args VITE_BASE + PAPERCLIP_UI_BASE_PATH for Lode operator mount at /admin/paperclip (must match runtime env).
 FROM node:lts-trixie-slim AS base
 ARG USER_UID=1000
 ARG USER_GID=1000
@@ -44,6 +45,8 @@ FROM base AS build
 WORKDIR /app
 COPY --from=deps /app /app
 COPY . .
+ARG VITE_BASE=/
+ENV VITE_BASE=${VITE_BASE}
 RUN pnpm --filter @paperclipai/ui build
 RUN pnpm --filter @paperclipai/plugin-sdk build
 RUN pnpm --filter @paperclipai/server build
@@ -52,6 +55,8 @@ RUN test -f server/dist/index.js || (echo "ERROR: server build output missing" &
 FROM base AS production
 ARG USER_UID=1000
 ARG USER_GID=1000
+ARG PAPERCLIP_UI_BASE_PATH=
+ENV PAPERCLIP_UI_BASE_PATH=${PAPERCLIP_UI_BASE_PATH}
 WORKDIR /app
 COPY --chown=node:node --from=build /app /app
 RUN npm install --global --omit=dev @anthropic-ai/claude-code@latest @openai/codex@latest opencode-ai \

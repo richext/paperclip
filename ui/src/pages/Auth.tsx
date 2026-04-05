@@ -1,6 +1,8 @@
+// Changes: Form action uses AUTH_API_PREFIX so email sign-in/up posts to /admin/paperclip/api/auth/* on ops, not Next /api/auth.
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "@/lib/router";
+import { AUTH_API_PREFIX } from "@/api/client";
 import { authApi } from "../api/auth";
 import { queryKeys } from "../lib/queryKeys";
 import { Button } from "@/components/ui/button";
@@ -90,7 +92,11 @@ export function AuthPage() {
           <form
             className="mt-6 space-y-4"
             method="post"
-            action={mode === "sign_up" ? "/api/auth/sign-up/email" : "/api/auth/sign-in/email"}
+            action={
+              mode === "sign_up"
+                ? `${AUTH_API_PREFIX}/sign-up/email`
+                : `${AUTH_API_PREFIX}/sign-in/email`
+            }
             onSubmit={(event) => {
               event.preventDefault();
               if (mutation.isPending) return;

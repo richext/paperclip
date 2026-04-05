@@ -1,3 +1,6 @@
+// Changes: Use AUTH_API_PREFIX from client so Better Auth hits /admin/paperclip/api/auth/* when UI is subpath-mounted (not Next /api/auth).
+import { AUTH_API_PREFIX } from "./client";
+
 export type AuthSession = {
   session: { id: string; userId: string };
   user: { id: string; email: string | null; name: string | null };
@@ -25,7 +28,7 @@ function toSession(value: unknown): AuthSession | null {
 }
 
 async function authPost(path: string, body: Record<string, unknown>) {
-  const res = await fetch(`/api/auth${path}`, {
+  const res = await fetch(`${AUTH_API_PREFIX}${path}`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -45,7 +48,7 @@ async function authPost(path: string, body: Record<string, unknown>) {
 
 export const authApi = {
   getSession: async (): Promise<AuthSession | null> => {
-    const res = await fetch("/api/auth/get-session", {
+    const res = await fetch(`${AUTH_API_PREFIX}/get-session`, {
       credentials: "include",
       headers: { Accept: "application/json" },
     });
